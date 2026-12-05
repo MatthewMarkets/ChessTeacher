@@ -1,0 +1,8 @@
+import {Chess} from 'chess.js';
+import './style.css';
+const game=new Chess(), board=document.querySelector('#board'), status=document.querySelector('#status');
+const glyph={w:{p:'♙',n:'♘',b:'♗',r:'♖',q:'♕',k:'♔'},b:{p:'♟︎',n:'♞',b:'♝',r:'♜',q:'♛',k:'♚'}};
+let selected=null;
+function render(){board.replaceChildren();const targets=selected?game.moves({square:selected,verbose:true}):[];for(const [r,row] of game.board().entries())for(const [c,p] of row.entries()){const square='abcdefgh'[c]+(8-r),el=document.createElement('button');el.className='square '+((r+c)%2?'dark':'light')+(selected===square?' selected':'')+(targets.some(m=>m.to===square)?' target':'');el.textContent=p?glyph[p.color][p.type]:'';el.setAttribute('aria-label',square+(p?' '+p.color+p.type:''));el.onclick=()=>choose(square);board.append(el);}status.textContent=game.isCheckmate()?'Checkmate':game.isDraw()?'Draw':(game.turn()==='w'?'White':'Black')+' to move'+(game.isCheck()?' · Check':'');}
+function choose(square){if(game.isGameOver())return;const p=game.get(square);if(p?.color===game.turn()){selected=square;render();return;}if(selected){const moves=game.moves({square:selected,verbose:true}).filter(m=>m.to===square);if(moves.length){let promotion='q';if(moves.length>1){promotion=prompt('Promote to q, r, b or n','q');if(!['q','r','b','n'].includes(promotion))return;}game.move({from:selected,to:square,promotion});}selected=null;render();}}
+document.querySelector('#undo').onclick=()=>{game.undo();selected=null;render();};document.querySelector('#reset').onclick=()=>{game.reset();selected=null;render();};render();
